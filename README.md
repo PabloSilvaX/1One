@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 1ONE Premium — site
 
-## Getting Started
+Base inicial do e-commerce 1ONE Premium (Opção A — Dark Tech).
+O site não cobra online: monta o pedido e envia para o WhatsApp.
 
-First, run the development server:
+## Rodar
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # ajuste o número do WhatsApp
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Node 20.17+ (Tailwind fixado em 4.1.11 por compatibilidade com Node 20.17).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Estrutura
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Caminho | O que é |
+| --- | --- |
+| `src/components/three/Scene.tsx` | Fundo 3D (Three.js / React Three Fiber): moléculas, malha hexagonal, partículas, nebulosa, bloom. Reage ao mouse e ao scroll. |
+| `src/app/page.tsx` | Home: hero com logo girando, letreiro telão, linhas, pureza, destaques, como comprar, segurança. |
+| `src/app/produtos` | Catálogo com filtro por linha (`?linha=`). |
+| `src/app/produto/[slug]` | Página de produto ("para que serve", quantidade, relacionados). |
+| `src/app/carrinho` | Carrinho, cupom, dados do cliente e envio para o WhatsApp. |
+| `src/lib/products.ts` | Catálogo provisório com [PLACEHOLDER] — vai para o Supabase. |
+| `src/lib/coupons.ts` | Cupons de exemplo (`BEMVINDO10`, `PREMIUM5`). |
+| `src/lib/whatsapp.ts` | Número, link e mensagem do pedido. |
+| `src/lib/cart-store.ts` | Carrinho (Zustand, salvo no navegador). |
 
-## Learn More
+## Próximas etapas
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Supabase: produtos, pedidos (expiração 24h), cupons validados no servidor, Auth + 2FA, RLS.
+- Painel administrativo.
+- E-mail com rastreio.
+- Textos, preços e fotos reais do cliente.
+- Deploy na Netlify.
