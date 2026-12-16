@@ -28,7 +28,7 @@ function Row({ items, reverse, duration }: { items: string[]; reverse?: boolean;
             {doubled.map((text, i) => (
               <span key={i} className="flex items-center gap-8 px-8 py-3 whitespace-nowrap">
                 <span className="font-display text-sm font-bold tracking-[0.25em] sm:text-base">{text}</span>
-                <span className="size-1.5 rounded-full bg-brand-2 shadow-[0_0_10px_2px_rgb(91,140,255,.9)]" />
+                <span className="size-1.5 rounded-full bg-brand-2 shadow-[0_0_8px_1px_rgb(7,86,242,.7)]" />
               </span>
             ))}
           </div>
@@ -40,12 +40,12 @@ function Row({ items, reverse, duration }: { items: string[]; reverse?: boolean;
 
 export default function Ticker() {
   return (
-    <section aria-label="Destaques" className="relative -rotate-1 border-y border-brand/30 bg-ink/80 backdrop-blur-md">
+    <section aria-label="Destaques" className="relative -rotate-1 border-y border-brand/20 bg-ink/80 backdrop-blur-md">
       <div className="led led-text relative">
         <div className="text-white">
           <Row items={rowA} duration="38s" />
         </div>
-        <div className="border-t border-white/5 bg-gradient-to-r from-brand/25 via-cyan/10 to-brand/25 text-brand-2">
+        <div className="border-t border-white/5 bg-white/[0.03] text-silver/80">
           <Row items={rowB} reverse duration="46s" />
         </div>
         <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-ink to-transparent" />

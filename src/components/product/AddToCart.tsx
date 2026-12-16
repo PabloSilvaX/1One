@@ -11,7 +11,7 @@ export function AddToCartButton({ slug, qty = 1, className = "" }: { slug: strin
   return (
     <button
       type="button"
-      className={`btn-primary shine ${className}`}
+      className={`btn-red shine ${className}`}
       onClick={() => {
         add(slug, qty);
         setAdded(true);
