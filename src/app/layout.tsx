@@ -4,6 +4,8 @@ import "./globals.css";
 import Background3D from "@/components/three/Background3D";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import CookieBanner from "@/components/layout/CookieBanner";
+import { LOGO_ICON } from "@/components/ui/Logo";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const space = Space_Grotesk({ variable: "--font-space", subsets: ["latin"] });
@@ -14,11 +16,11 @@ export const metadata: Metadata = {
     template: "%s | 1ONE Premium",
   },
   description: "[DESCRIÇÃO SEO – definir com o cliente] Loja oficial 1ONE Premium.",
-  icons: { icon: "/logo-1one.png" },
+  icons: { icon: LOGO_ICON },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#05070D",
+  themeColor: "#0d0d0d",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -29,6 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Header />
         <main className="relative overflow-x-clip">{children}</main>
         <Footer />
+        <CookieBanner />
       </body>
     </html>
   );

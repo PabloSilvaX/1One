@@ -25,7 +25,7 @@ export function buildOrderMessage(
 ) {
   const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toLocaleString("pt-BR");
   const items = totals.lines
-    .map((l) => `• ${l.qty}x ${l.product.name} — ${formatBRL(l.product.price * l.qty)}`)
+    .map((l) => `• ${l.qty}x ${l.product.name} ${l.product.dose} — ${formatBRL(l.product.price * l.qty)}`)
     .join("\n");
 
   return [

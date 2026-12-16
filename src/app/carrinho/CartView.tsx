@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Info, MessageCircle, Tag, Trash2, X } from "lucide-react";
 import { cartTotals, useCart } from "@/lib/cart-store";
-import { formatBRL, getLine } from "@/lib/products";
+import { formatBRL } from "@/lib/products";
 import { buildOrderMessage, newOrderId, whatsappLink, type Customer } from "@/lib/whatsapp";
 import { useHydrated } from "@/lib/use-hydrated";
 import { QtyStepper } from "@/components/product/AddToCart";
-import Vial from "@/components/product/Vial";
+import Image from "next/image";
 
 const emptyCustomer: Customer = { name: "", email: "", phone: "", cep: "", address: "", city: "", state: "" };
 
@@ -63,15 +63,16 @@ export default function CartView() {
         <div className="flex flex-col gap-8">
           <section className="glass rounded-3xl p-2 sm:p-4">
             {totals.lines.map((l) => {
-              const color = getLine(l.product.line)?.color ?? "#2F6BFF";
               return (
                 <div key={l.slug} className="flex items-center gap-4 border-b border-white/5 p-3 last:border-0">
-                  <div className="grid size-20 shrink-0 place-items-center rounded-2xl bg-ink/60" style={{ boxShadow: `inset 0 0 30px ${color}33` }}>
-                    <Vial color={color} label={l.product.name} className="h-16" />
+                  <div className="grid size-20 shrink-0 place-items-center rounded-2xl bg-ink/60 shadow-[inset_0_0_30px_rgba(255,255,255,.06)]">
+                    <div className="relative h-16 w-10">
+                      <Image src={l.product.image} alt="" fill sizes="40px" className="object-contain" />
+                    </div>
                   </div>
                   <div className="min-w-0 flex-1">
                     <Link href={`/produto/${l.slug}`} className="font-display font-semibold hover:text-brand-2">
-                      {l.product.name}
+                      {l.product.name} <span className="font-normal text-mute">{l.product.dose}</span>
                     </Link>
                     <p className="text-sm text-mute">{formatBRL(l.product.price)} cada</p>
                     <div className="mt-2 md:hidden">
@@ -81,7 +82,7 @@ export default function CartView() {
                   <div className="hidden md:block">
                     <QtyStepper value={l.qty} onChange={(v) => setQty(l.slug, v)} />
                   </div>
-                  <p className="w-28 text-right font-display font-semibold">{formatBRL(l.product.price * l.qty)}</p>
+                  <p className="w-28 text-right font-display font-semibold text-silver">{formatBRL(l.product.price * l.qty)}</p>
                   <button type="button" onClick={() => remove(l.slug)} aria-label="Remover" className="grid size-9 place-items-center rounded-full text-mute hover:bg-white/5 hover:text-red-400">
                     <Trash2 className="size-4" />
                   </button>
@@ -117,8 +118,8 @@ export default function CartView() {
 
             <div className="mt-6">
               {coupon ? (
-                <div className="flex items-center justify-between rounded-xl border border-cyan/30 bg-cyan/10 px-4 py-3 text-sm">
-                  <span className="flex items-center gap-2"><Tag className="size-4 text-cyan" /> {coupon.code} (-{coupon.percent}%)</span>
+                <div className="flex items-center justify-between rounded-xl border border-red/40 bg-red/10 px-4 py-3 text-sm">
+                  <span className="flex items-center gap-2"><Tag className="size-4 text-red-text" /> {coupon.code} (-{coupon.percent}%)</span>
                   <button type="button" onClick={removeCoupon} aria-label="Remover cupom"><X className="size-4" /></button>
                 </div>
               ) : (
@@ -139,15 +140,15 @@ export default function CartView() {
 
             <dl className="mt-6 space-y-3 text-sm">
               <div className="flex justify-between text-white/75"><dt>Subtotal ({totals.count} itens)</dt><dd>{formatBRL(totals.subtotal)}</dd></div>
-              {coupon && <div className="flex justify-between text-cyan"><dt>Desconto</dt><dd>-{formatBRL(totals.discount)}</dd></div>}
+              {coupon && <div className="flex justify-between text-red-text"><dt>Desconto</dt><dd>-{formatBRL(totals.discount)}</dd></div>}
               <div className="flex justify-between text-white/75"><dt>Frete</dt><dd>[A COMBINAR]</dd></div>
               <div className="flex items-end justify-between border-t border-white/10 pt-4">
                 <dt className="font-semibold">Total</dt>
-                <dd className="font-display text-3xl font-bold">{formatBRL(totals.total)}</dd>
+                <dd className="font-display text-3xl font-bold text-white">{formatBRL(totals.total)}</dd>
               </div>
             </dl>
 
-            <button type="submit" className="btn-primary shine mt-7 w-full !py-4 text-base">
+            <button type="submit" className="btn-red mt-7 w-full !py-4 text-base">
               <MessageCircle className="size-5" /> Finalizar pelo WhatsApp
             </button>
 

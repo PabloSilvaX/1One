@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BadgeCheck, ChevronRight, FlaskConical, MessageCircle, Truck } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
-import Vial from "@/components/product/Vial";
+import Image from "next/image";
 import ProductCard from "@/components/product/ProductCard";
 import { BuyBox } from "@/components/product/AddToCart";
-import { formatBRL, getLine, getProduct, products } from "@/lib/products";
+import { formatBRL, getCategory, getProduct, products } from "@/lib/products";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -16,15 +16,14 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const product = getProduct((await params).slug);
-  return { title: product?.name ?? "Produto" };
+  return { title: product ? `${product.name} ${product.dose}` : "Produto", description: product?.summary };
 }
 
 export default async function ProductPage({ params }: Params) {
   const product = getProduct((await params).slug);
   if (!product) notFound();
-  const line = getLine(product.line);
-  const color = line?.color ?? "#2F6BFF";
-  const related = products.filter((p) => p.line === product.line && p.slug !== product.slug).slice(0, 4);
+  const category = getCategory(product.category);
+  const related = products.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 4);
 
   const info = [
     { icon: FlaskConical, title: "Laudo e procedência", text: "[CONFIRMAR documentação disponível por lote com o cliente]" },
@@ -37,27 +36,42 @@ export default async function ProductPage({ params }: Params) {
       <nav className="flex flex-wrap items-center gap-1.5 text-sm text-mute">
         <Link href="/" className="hover:text-white">Início</Link>
         <ChevronRight className="size-3.5" />
-        <Link href={`/produtos?linha=${line?.slug}`} className="hover:text-white">{line?.code}</Link>
+        <Link href={`/produtos?objetivo=${product.category}`} className="hover:text-white">{category?.name}</Link>
         <ChevronRight className="size-3.5" />
         <span className="text-white/90">{product.name}</span>
       </nav>
 
       <div className="mt-8 grid gap-10 lg:grid-cols-2">
         <Reveal className="glass relative aspect-square overflow-hidden rounded-[2rem]">
-          <div className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 65%, ${color}66, transparent 60%)` }} />
-          <div className="orbit absolute inset-[12%] rounded-full border border-dashed border-white/10" />
-          <div className="orbit-reverse absolute inset-[22%] rounded-full border border-white/5" />
-          <Vial color={color} label={product.name} className="absolute inset-0 m-auto h-[72%] drop-shadow-[0_40px_50px_rgba(0,0,0,.6)]" />
-          <span className="absolute left-6 top-6 rounded-full border border-white/15 bg-ink/70 px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-cyan backdrop-blur">
-            PUREZA {product.purity}
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_72%,rgba(7,86,242,.20),transparent_60%)]" />
+          <div className="absolute inset-[16%] rounded-full border border-white/[0.06]" />
+          <div className="absolute inset-x-0 top-[22%] bottom-[16%] flex justify-center">
+            <div className="relative h-full w-[46%]">
+              <Image
+                src={product.image}
+                alt={`Frasco ${product.name} ${product.dose}`}
+                fill
+                priority
+                sizes="(max-width: 1024px) 45vw, 260px"
+                className="object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,.7)]"
+              />
+            </div>
+          </div>
+          <span className="absolute left-6 top-6 rounded-full border border-white/15 bg-ink/70 px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-silver backdrop-blur">
+            {product.category === "acessorios" ? product.purity.toUpperCase() : `PUREZA ${product.purity}`}
           </span>
+          {product.badge && (
+            <span className="absolute right-6 top-6 rounded-full bg-red px-4 py-1.5 text-xs font-bold tracking-[0.18em] text-white uppercase">
+              {product.badge}
+            </span>
+          )}
         </Reveal>
 
         <Reveal delay={120} className="flex flex-col">
-          <p className="eyebrow" style={{ color }}>{line?.name} · {product.category}</p>
+          <p className="eyebrow">{category?.name}</p>
           <h1 className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">{product.name}</h1>
-          <p className="mt-2 text-sm text-mute">{product.presentation}</p>
-          <p className="mt-6 font-display text-4xl font-bold">{formatBRL(product.price)}</p>
+          <p className="mt-2 text-sm text-mute">Frasco {product.dose} · {product.powder === "liquido" ? "solução pronta" : "pó liofilizado"}</p>
+          <p className="mt-6 font-display text-4xl font-bold text-silver">{formatBRL(product.price)}</p>
           <p className="mt-6 leading-relaxed text-white/75">{product.description}</p>
 
           <div className="glass mt-7 rounded-2xl p-5">
@@ -65,7 +79,7 @@ export default async function ProductPage({ params }: Params) {
             <ul className="mt-3 grid gap-2">
               {product.purpose.map((p) => (
                 <li key={p} className="flex items-center gap-2.5 text-sm text-white/80">
-                  <BadgeCheck className="size-4 text-cyan" /> {p}
+                  <BadgeCheck className="size-4 text-silver" /> {p}
                 </li>
               ))}
             </ul>
@@ -74,6 +88,10 @@ export default async function ProductPage({ params }: Params) {
           <div className="mt-7">
             <BuyBox slug={product.slug} />
           </div>
+
+          <p className="mt-6 text-xs leading-relaxed text-mute">
+            Conteúdo informativo. Não substitui avaliação, prescrição ou acompanhamento de um profissional de saúde habilitado.
+          </p>
 
           <div className="mt-8 grid gap-3">
             {info.map((i) => (
@@ -91,7 +109,7 @@ export default async function ProductPage({ params }: Params) {
 
       {related.length > 0 && (
         <section className="mt-24">
-          <h2 className="font-display text-3xl font-bold tracking-tight">Da mesma linha</h2>
+          <h2 className="font-display text-3xl font-bold tracking-tight">Para o mesmo objetivo</h2>
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((p, i) => (
               <Reveal key={p.slug} delay={i * 90}>
